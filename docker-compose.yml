@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_DB: cliente
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # Sin "ports": la base solo es accesible dentro de microservices-network
+    volumes:
+      - postgres_cliente_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d cliente" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:8
+    container_name: mongodb
+    # Sin "ports": la base solo es accesible dentro de microservices-network
+    volumes:
+      - mongodb_factura_data:/data/db
+    networks:
+      - microservices-network
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  servicio-cliente:
+    build:
+      context: ./servicio-cliente
+      dockerfile: Dockerfile
+    container_name: servicio-cliente
+    environment:
+      DB_NAME: cliente
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      PORT: 3001
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  servicio-producto:
+    build:
+      context: ./servicio-productos
+      dockerfile: Dockerfile
+    container_name: servicio-producto
+    environment:
+      DATABASE_URL: sqlite:////app/data/productos.db
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    volumes:
+      - productos_data:/app/data
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  servicio-factura:
+    build:
+      context: ./servicio-factura
+      dockerfile: Dockerfile
+    container_name: servicio-factura
+    environment:
+      DATABASE_URL: mongodb://mongodb:27017/facturas
+      PORT: 3003
+      CLIENTES_URL: http://servicio-cliente:3001/api/clientes
+      PRODUCTOS_URL: http://servicio-producto:3002/api/productos
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      servicio-cliente:
+        condition: service_started
+      servicio-producto:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      SERVER_PORT: 3000
+      CLIENTE_SERVICE_URL: http://servicio-cliente:3001
+      PRODUCTO_SERVICE_URL: http://servicio-producto:3002
+      FACTURA_SERVICE_URL: http://servicio-factura:3003
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    # Único puerto publicado: el API Gateway es la entrada al sistema
+    ports:
+      - "3000:3000"
+    depends_on:
+      - servicio-cliente
+      - servicio-producto
+      - servicio-factura
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+volumes:
+  postgres_cliente_data:
+  mongodb_factura_data:
+  productos_data:
+
+networks:
+  microservices-network:
+    driver: bridge
