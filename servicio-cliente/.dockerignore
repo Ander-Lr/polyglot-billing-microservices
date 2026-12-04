@@ -1,4 +1,5 @@
 # Dependencias: se instalan dentro de la imagen con bun install
+
 **/node_modules
 
 # Variables de entorno con credenciales (en cualquier carpeta)

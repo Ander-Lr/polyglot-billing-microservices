@@ -1,5 +1,4 @@
 name: servicio-cliente
-
 services:
   # 1. Base de datos PostgreSQL
   postgres:
@@ -20,9 +19,8 @@ services:
       retries: 5
       start_period: 20s
     restart: unless-stopped
-
   # 2. Microservicio cliente (arranca cuando Postgres está listo)
-  servicio-cliente:
+  servicio-cliente: 
     build:
       context: ..
       dockerfile: Dockerfile
