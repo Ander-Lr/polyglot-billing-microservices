@@ -1,0 +1,20 @@
+# Dependencias: se instalan dentro de la imagen con bun install
+**/node_modules
+
+# Variables de entorno con credenciales (en cualquier carpeta)
+**/.env
+**/.env.*
+!.env.example
+
+# Control de versiones
+.git
+.gitignore
+
+# Archivos de Docker y documentación que no necesita la aplicación
+Dockerfile
+.dockerignore
+docker
+*.md
+
+# Registros
+*.log
