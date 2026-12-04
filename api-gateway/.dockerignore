@@ -1,0 +1,41 @@
+# Compilados locales: el JAR se genera dentro de la imagen (etapa builder)
+target
+build
+
+# Variables de entorno con credenciales (en cualquier carpeta)
+**/.env
+**/.env.*
+!.env.example
+
+# Control de versiones
+.git
+.gitignore
+.gitattributes
+
+# Maven Wrapper: la imagen ya trae Maven instalado
+.mvn
+mvnw
+mvnw.cmd
+
+# Archivos de editores (IntelliJ, Eclipse/STS, NetBeans, VS Code)
+.idea
+*.iws
+*.iml
+*.ipr
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+nbproject
+.vscode
+
+# Archivos de Docker y documentación que no necesita la aplicación
+Dockerfile
+.dockerignore
+*.md
+
+# Registros
+*.log
