@@ -1,0 +1,28 @@
+# Entornos virtuales: las dependencias se instalan con requirements.txt
+
+venv
+.venv
+
+# Caché de Python (en cualquier carpeta)
+**/__pycache__
+**/*.py[cod]
+
+# Base de datos local: el contenedor crea la suya en /app/data
+**/*.db
+data
+
+# Variables de entorno con credenciales (en cualquier carpeta)
+**/.env
+**/.env.*
+!.env.example
+
+# Control de versiones
+.git
+.gitignore
+
+# Archivos de Docker que no necesita la aplicación
+Dockerfile
+.dockerignore
+
+# Registros
+*.log
