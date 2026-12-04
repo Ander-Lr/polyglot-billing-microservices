@@ -1,0 +1,19 @@
+# Entorno virtual
+venv/
+.venv/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+
+# Variables de entorno (solo se sube .env.example)
+.env
+
+# Base de datos SQLite
+*.db
+data/
+
+# Editor y sistema operativo
+.vscode/
+.idea/
+.DS_Store
