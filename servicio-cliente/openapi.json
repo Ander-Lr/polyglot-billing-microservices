@@ -1,0 +1,204 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Servicio de Clientes",
+    "description": "API para crear, consultar, actualizar y eliminar clientes.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "API Gateway local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Clientes",
+      "description": "Operaciones del servicio de clientes"
+    }
+  ],
+  "paths": {
+    "/api/clientes": {
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Lista los clientes",
+        "operationId": "listarClientes",
+        "responses": {
+          "200": {
+            "description": "Lista de clientes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Cliente" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Clientes"],
+        "summary": "Crea un cliente",
+        "operationId": "crearCliente",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrearCliente" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cliente creado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorValidacion"
+          }
+        }
+      }
+    },
+    "/api/clientes/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Código entero positivo del cliente",
+          "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        }
+      ],
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Consulta un cliente",
+        "operationId": "consultarCliente",
+        "responses": {
+          "200": {
+            "description": "Cliente encontrado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" },
+          "404": { "$ref": "#/components/responses/NoEncontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Clientes"],
+        "summary": "Actualiza uno o más datos del cliente",
+        "operationId": "actualizarCliente",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ActualizarCliente" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cliente actualizado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Cliente" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" },
+          "404": { "$ref": "#/components/responses/NoEncontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["Clientes"],
+        "summary": "Elimina un cliente",
+        "operationId": "eliminarCliente",
+        "responses": {
+          "200": {
+            "description": "Cliente eliminado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Mensaje" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" },
+          "404": { "$ref": "#/components/responses/NoEncontrado" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cliente": {
+        "type": "object",
+        "required": ["codigo", "nombre"],
+        "properties": {
+          "codigo": { "type": "integer", "format": "int32", "example": 1 },
+          "nombre": { "type": "string", "minLength": 2, "maxLength": 80, "example": "Ana Pérez" },
+          "direccion": { "type": "string", "nullable": true, "maxLength": 150, "example": "Av. Amazonas 123" },
+          "telefono": { "type": "string", "nullable": true, "pattern": "^\\d{10}$", "example": "0991234567" }
+        }
+      },
+      "CrearCliente": {
+        "type": "object",
+        "required": ["nombre"],
+        "additionalProperties": false,
+        "properties": {
+          "nombre": { "type": "string", "minLength": 2, "maxLength": 80, "example": "Ana Pérez" },
+          "direccion": { "type": "string", "minLength": 3, "maxLength": 150, "example": "Av. Amazonas 123" },
+          "telefono": { "type": "string", "pattern": "^\\d{10}$", "example": "0991234567" }
+        }
+      },
+      "ActualizarCliente": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "nombre": { "type": "string", "minLength": 2, "maxLength": 80, "example": "Ana Pérez" },
+          "direccion": { "type": "string", "minLength": 3, "maxLength": 150, "example": "Av. Amazonas 123" },
+          "telefono": { "type": "string", "pattern": "^\\d{10}$", "example": "0991234567" }
+        }
+      },
+      "Mensaje": {
+        "type": "object",
+        "required": ["mensaje"],
+        "properties": {
+          "mensaje": { "type": "string", "example": "Cliente eliminado correctamente" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["mensaje"],
+        "properties": {
+          "mensaje": { "type": "string", "example": "Cliente no encontrado" }
+        }
+      }
+    },
+    "responses": {
+      "ErrorValidacion": {
+        "description": "El identificador o los datos enviados no son válidos",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NoEncontrado": {
+        "description": "No existe un cliente con ese código",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    }
+  }
+}
