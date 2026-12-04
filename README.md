@@ -18,7 +18,7 @@ Todas las peticiones pasan por el gateway en `http://localhost:3000`:
 | Recurso | Endpoints |
 |---|---|
 | Clientes | `GET/POST /api/clientes`, `GET/PUT/DELETE /api/clientes/:id` |
-| Productos | `GET/POST /api/productos`, `GET/PUT/DELETE /api/productos/{codigo}` |
+| Productos | `GET/POST /api/productos`, `GET/PATCH/DELETE /api/productos/{codigo}` |
 | Facturas | `GET/POST /api/facturas`, `GET/PATCH/DELETE /api/facturas/:codigo` |
 | Detalles | `POST /api/facturas/:codigo/detalles`, `PATCH/DELETE /api/facturas/:codigo/detalles/:codDetalle` |
 

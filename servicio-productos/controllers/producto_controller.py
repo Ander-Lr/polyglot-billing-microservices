@@ -16,15 +16,14 @@ def crear_producto(db: Session, datos: ProductoCreate):
     db.refresh(producto)
     return producto
 
-def actualizar_producto(db: Session, codigo: int, datos: ProductoCreate):
+def actualizar_producto(db: Session, codigo: int, cambios: dict):
     producto = obtener_producto_id(db, codigo)
     if producto is None:
         return None
 
-    producto.nombre = datos.nombre
-    producto.descripcion = datos.descripcion
-    producto.precio = datos.precio
-    producto.stock = datos.stock
+    # Solo se modifican los campos enviados en el PATCH
+    for campo, valor in cambios.items():
+        setattr(producto, campo, valor)
 
     db.commit()
     db.refresh(producto)
