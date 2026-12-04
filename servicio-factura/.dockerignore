@@ -1,0 +1,29 @@
+# Dependencias y compilados: se generan dentro de la imagen
+
+**/node_modules
+dist
+
+# Caché de compilación incremental: si se copia, tsc puede omitir la compilación
+*.tsbuildinfo
+
+# Variables de entorno con credenciales (en cualquier carpeta)
+**/.env
+**/.env.*
+!.env.example
+
+# Control de versiones
+.git
+.gitignore
+
+# Pruebas y cobertura: no se usan en producción
+test
+coverage
+**/*.spec.ts
+
+# Archivos de Docker y documentación que no necesita la aplicación
+Dockerfile
+.dockerignore
+*.md
+
+# Registros
+*.log
