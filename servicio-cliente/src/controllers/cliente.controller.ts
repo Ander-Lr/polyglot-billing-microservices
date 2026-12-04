@@ -5,6 +5,7 @@ export type DatosCliente = {
     direccion?: string;
     telefono?: string;
 };
+
 export function obtenerClientes() {
     return Cliente.findAll();
 }
@@ -19,7 +20,6 @@ export async function actualizarCliente(id: number, data: Partial<DatosCliente>)
         where: { codigo: id },
         returning: true
     });
-
     return clientes[0] ?? null;
 }
 export function eliminarCliente(id: number) {

@@ -1,6 +1,8 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/database";
 
+
+
 export const Cliente = sequelize.define("Cliente", {
     codigo: {
         type: DataTypes.INTEGER,

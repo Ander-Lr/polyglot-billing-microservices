@@ -7,13 +7,11 @@ type ValidacionCliente = { datos: Partial<DatosCliente> } | { mensaje: string };
 
 function leerId(valor: string): number | null {
     const id = Number(valor);
-
     if (!/^\d+$/.test(valor) || id < 1 || id > 2147483647) {
         return null;
     }
     return id;
 }
-
 function validarCliente(body: unknown): ValidacionCliente {
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
         return { mensaje: "Envía un objeto JSON con los datos del cliente" };
@@ -50,7 +48,6 @@ function validarCliente(body: unknown): ValidacionCliente {
     }
     return { datos };
 }
-
 export const clienteRouter = async (app: FastifyInstance) => {
     app.get("/clientes", obtenerClientes);
     app.get<{ Params: ParamsCliente }>("/clientes/:id", async (req, res) => {
