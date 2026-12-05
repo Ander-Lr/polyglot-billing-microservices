@@ -13,4 +13,5 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
 EXPOSE 3003
-CMD ["npm", "run", "start:prod"]
+# Se ejecuta node directamente: con npm, al detener el contenedor se registra "npm error ... SIGTERM"
+CMD ["node", "dist/main"]

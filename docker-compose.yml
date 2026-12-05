@@ -41,6 +41,8 @@ services:
       context: ./servicio-cliente
       dockerfile: Dockerfile
     container_name: servicio-cliente
+    # init: proceso que reenvía las señales de apagado para que el servicio se detenga limpio
+    init: true
     environment:
       DB_NAME: cliente
       DB_USERNAME: postgres
@@ -61,6 +63,8 @@ services:
       context: ./servicio-productos
       dockerfile: Dockerfile
     container_name: servicio-producto
+    # init: proceso que reenvía las señales de apagado para que el servicio se detenga limpio
+    init: true
     environment:
       DATABASE_URL: sqlite:////app/data/productos.db
       ENVIRONMENT: ${ENVIRONMENT:-development}
@@ -75,6 +79,8 @@ services:
       context: ./servicio-factura
       dockerfile: Dockerfile
     container_name: servicio-factura
+    # init: proceso que reenvía las señales de apagado para que el servicio se detenga limpio
+    init: true
     environment:
       DATABASE_URL: mongodb://mongodb:27017/facturas
       PORT: 3003
@@ -97,6 +103,8 @@ services:
       context: ./api-gateway
       dockerfile: Dockerfile
     container_name: api-gateway
+    # init: proceso que reenvía las señales de apagado para que el servicio se detenga limpio
+    init: true
     environment:
       SERVER_PORT: 3000
       CLIENTE_SERVICE_URL: http://servicio-cliente:3001
