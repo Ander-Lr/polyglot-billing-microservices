@@ -9,9 +9,6 @@ export class CrearDetalleFacturaDto {
 
     @ApiProperty({ description: 'Cantidad de unidades', example: 2, minimum: 1 })
     cantidad!: number;
-
-    @ApiPropertyOptional({ description: 'Subtotal; si se omite, se calcula con el precio del producto', example: 19.98, minimum: 0 })
-    subtotal?: number;
 }
 
 export class ActualizarDetalleFacturaDto {
@@ -20,9 +17,6 @@ export class ActualizarDetalleFacturaDto {
 
     @ApiPropertyOptional({ description: 'Nueva cantidad', example: 3, minimum: 1 })
     cantidad?: number;
-
-    @ApiPropertyOptional({ description: 'Nuevo subtotal', example: 29.97, minimum: 0 })
-    subtotal?: number;
 }
 
 export class CrearFacturaDto {

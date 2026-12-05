@@ -145,8 +145,8 @@ export class FacturaService {
         if (index === -1) {
             throw new NotFoundException(`Detalle con código ${codigoDetalle} no encontrado en la factura`);
         }
-        if (data.cantidad === undefined && data.cod_producto === undefined && data.subtotal === undefined) {
-            throw new BadRequestException('Envía un campo para actualizar el detalle');
+        if (data.cantidad === undefined && data.cod_producto === undefined) {
+            throw new BadRequestException('Envía cantidad o cod_producto para actualizar el detalle');
         }
 
         const actual = detalles[index];
@@ -155,16 +155,9 @@ export class FacturaService {
         validarEntero(cantidad, 'cantidad');
         validarEntero(cod_producto, 'cod_producto');
 
-        let subtotal = data.subtotal === undefined ? actual.subtotal : data.subtotal;
-        if (data.subtotal !== undefined) {
-            validarImporte(subtotal, 'subtotal');
-        }
-        if (data.cod_producto !== undefined || (data.cantidad !== undefined && data.subtotal === undefined)) {
-            const producto = await this.productoClienteService.consultar(cod_producto);
-            if (data.subtotal === undefined) {
-                subtotal = producto.precio * cantidad;
-            }
-        }
+        // Se recalcula el subtotal con el precio vigente del producto
+        const producto = await this.productoClienteService.consultar(cod_producto);
+        const subtotal = producto.precio * cantidad;
 
         detalles[index] = { ...actual, cantidad, cod_producto, subtotal: redondear(subtotal) };
         return this.guardarDetalles(factura, detalles);
@@ -208,15 +201,13 @@ export class FacturaService {
     }
 
     private async prepararDetalle(data: DetalleFactura): Promise<DetalleFactura> {
-        const { codigo, cod_producto, cantidad, subtotal } = data;
+        const { codigo, cod_producto, cantidad } = data;
         validarEntero(codigo, 'código de detalle');
         validarEntero(cod_producto, 'cod_producto');
         validarEntero(cantidad, 'cantidad');
-        if (subtotal !== undefined) {
-            validarImporte(subtotal, 'subtotal');
-        }
+        // El subtotal siempre se calcula con el precio real del producto; se ignora el enviado
         const producto = await this.productoClienteService.consultar(cod_producto);
-        return { codigo, cod_producto, cantidad, subtotal: redondear(subtotal || producto.precio * cantidad) };
+        return { codigo, cod_producto, cantidad, subtotal: redondear(producto.precio * cantidad) };
     }
 
     private guardarDetalles(factura: Models.unbound_Factura, detalles: DetalleFactura[]) {

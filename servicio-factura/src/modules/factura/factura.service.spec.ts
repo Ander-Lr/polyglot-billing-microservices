@@ -56,6 +56,23 @@ describe('FacturaService', () => {
     });
   });
 
+  it('ignora el subtotal enviado y lo calcula con el precio del producto', async () => {
+    await expect(service.agregarDetalle('F-1', {
+      codigo: 8,
+      cod_producto: 3,
+      cantidad: 2,
+      subtotal: 0.01,
+    })).resolves.toMatchObject({
+      detalles: [{ codigo: 7, subtotal: 10 }, { codigo: 8, cantidad: 2, subtotal: 20 }],
+      total: 30,
+    });
+  });
+
+  it('rechaza actualizar un detalle enviando solo el subtotal', async () => {
+    await expect(service.actualizarDetalle('F-1', 7, { subtotal: 1 })).rejects.toMatchObject({ status: 400 });
+    expect(guardar).not.toHaveBeenCalled();
+  });
+
   it('rechaza un producto inexistente aunque se envíe un subtotal', async () => {
     consultarProducto.mockRejectedValueOnce(new NotFoundException());
     await expect(service.agregarDetalle('F-1', {
