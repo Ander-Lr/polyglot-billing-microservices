@@ -1,2 +1,34 @@
+# Documentos de la práctica (guía y formato del docente)
+.docs/
+docs/
+~$*
+.~lock.*#
+
+# Variables de entorno con credenciales (en cualquier carpeta); sí se suben los .env.example
 .env
-docs.docs/
+.env.*
+!.env.example
+
+# Dependencias y compilados (cada servicio también tiene su propio .gitignore)
+node_modules/
+dist/
+target/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Bases de datos locales
+*.db
+
+# Registros
+*.log
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
