@@ -14,6 +14,7 @@ async function bootstrap() {
       .setVersion('1.0.0')
       .addTag('Facturas', 'Operaciones de facturas y detalles')
       .addServer('http://localhost:3000', 'API Gateway local')
+      .addBearerAuth()
       .build();
 
     const documentFactory = () => SwaggerModule.createDocument(app, config);

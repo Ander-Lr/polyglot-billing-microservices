@@ -1,5 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import 'dotenv/config';
+import { encabezadosAutorizacion } from '../security/contexto-solicitud.js';
 
 @Injectable()
 export class ClienteService {
@@ -11,7 +12,9 @@ export class ClienteService {
         }
 
         const respuesta = await fetch(`${this.url}/${codigo}`, {
-            signal: AbortSignal.timeout(5000)
+            signal: AbortSignal.timeout(5000),
+            // Se reenvía el token del usuario: el otro servicio también lo verifica
+            headers: encabezadosAutorizacion(),
         }).catch(() => {
             throw new ServiceUnavailableException('Servicio de clientes no disponible');
         });
