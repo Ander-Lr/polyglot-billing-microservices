@@ -1,6 +1,9 @@
 // Cliente HTTP único de la aplicación.
 // Todas las rutas son relativas a /api: el navegador solo habla con el API Gateway
 // (en desarrollo mediante el proxy de Vite y en Docker mediante Nginx).
+// Cada solicitud lleva el JWT de la sesión en el encabezado Authorization.
+
+import { cerrarSesion, obtenerSesion } from '../auth/sesion';
 
 const BASE = '/api';
 
@@ -31,16 +34,24 @@ function mensajeDeError(cuerpo: unknown, status: number): string {
         .join('. ');
     }
   }
+  if (status === 401) return 'Su sesión expiró o no es válida; inicie sesión de nuevo';
+  if (status === 403) return 'No tiene permiso para realizar esta operación';
+  if (status === 429) return 'Demasiadas solicitudes; espere un momento e intente de nuevo';
   if (status === 503) return 'El servicio no está disponible, intente más tarde';
   return `Error inesperado (${status})`;
 }
 
 async function solicitar<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+  const encabezados: Record<string, string> = {};
+  if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
+  const token = obtenerSesion()?.token;
+  if (token) encabezados.Authorization = `Bearer ${token}`;
+
   let respuesta: Response;
   try {
     respuesta = await fetch(`${BASE}${ruta}`, {
       method: metodo,
-      headers: cuerpo === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: encabezados,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     });
   } catch {
@@ -58,6 +69,12 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: unknown): Pro
   }
 
   if (!respuesta.ok) {
+    // Token ausente, expirado o inválido: se vuelve a la pantalla de inicio de sesión
+    if (respuesta.status === 401 && token) cerrarSesion();
+    if (respuesta.status === 429) {
+      const espera = respuesta.headers.get('Retry-After');
+      throw new ApiError(429, `Demasiadas solicitudes; intente de nuevo${espera ? ` en ${espera} s` : ' en un momento'}`);
+    }
     throw new ApiError(respuesta.status, mensajeDeError(datos, respuesta.status));
   }
   return datos as T;

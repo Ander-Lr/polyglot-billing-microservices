@@ -132,3 +132,20 @@ input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--pe
   .campo--ancho { grid-column: auto; }
   .acciones { flex-direction: column; align-items: stretch; }
 }
+
+/* Sesión del usuario en la cabecera */
+.usuario { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.usuario__nombre { color: #fff; font-weight: 600; }
+.usuario__rol { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.15rem 0.5rem; border-radius: 999px; }
+.usuario__rol--administrador { background: #f3c969; color: #3b2a00; }
+.usuario__rol--usuario { background: #b9d3f5; color: #0d2b55; }
+.usuario__salir { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.35); }
+.usuario__salir:hover { background: rgb(255 255 255 / 0.1); }
+
+/* Inicio de sesión */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; }
+.login__tarjeta { width: min(380px, 100%); gap: 1.25rem; }
+.login__titulo { font-size: 1.35rem; }
+.login__subtitulo { margin: 0.25rem 0 0; color: var(--texto-suave); }
+.login__formulario { display: grid; gap: 0.9rem; }
+.login__error { margin: 0; color: var(--peligro); font-size: 0.9rem; }

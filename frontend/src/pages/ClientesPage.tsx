@@ -4,12 +4,15 @@ import { textoDeError } from '../api/http';
 import type { Cliente, DatosCliente } from '../api/tipos';
 import { Campo } from '../components/Campo';
 import { useNotificar } from '../components/Notificaciones';
+import { useSesion } from '../auth/ContextoSesion';
 import { sinErrores, validarCliente, type Errores, type FormCliente } from '../utils/validaciones';
 
 const FORM_VACIO: FormCliente = { nombre: '', direccion: '', telefono: '' };
 
 export function ClientesPage() {
   const notificar = useNotificar();
+  // USUARIO consulta y registra clientes; solo ADMINISTRADOR puede editarlos o eliminarlos
+  const { esAdministrador } = useSesion();
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [cargando, setCargando] = useState(true);
   const [form, setForm] = useState<FormCliente>(FORM_VACIO);
@@ -134,7 +137,7 @@ export function ClientesPage() {
           <div className="tabla__contenedor">
             <table className="tabla">
               <thead>
-                <tr><th>Código</th><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th aria-label="Acciones" /></tr>
+                <tr><th>Código</th><th>Nombre</th><th>Dirección</th><th>Teléfono</th>{esAdministrador && <th aria-label="Acciones" />}</tr>
               </thead>
               <tbody>
                 {visibles.map((cliente) => (
@@ -143,10 +146,12 @@ export function ClientesPage() {
                     <td>{cliente.nombre}</td>
                     <td>{cliente.direccion ?? '—'}</td>
                     <td>{cliente.telefono ?? '—'}</td>
-                    <td className="acciones">
-                      <button type="button" className="boton boton--pequeno" onClick={() => editar(cliente)}>Editar</button>
-                      <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(cliente)}>Eliminar</button>
-                    </td>
+                    {esAdministrador && (
+                      <td className="acciones">
+                        <button type="button" className="boton boton--pequeno" onClick={() => editar(cliente)}>Editar</button>
+                        <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(cliente)}>Eliminar</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
