@@ -89,10 +89,6 @@ Auditoría:
 docker exec api-gateway tail -n 20 /app/logs/auditoria.log
 ```
 
-## Diagrama de arquitectura (Paso 21)
-
-Archivo editable: [`diagrama/arquitectura.drawio`](diagrama/arquitectura.drawio) (abrir en https://app.diagrams.net).
-
 ## Ejemplos
 
 ```json
