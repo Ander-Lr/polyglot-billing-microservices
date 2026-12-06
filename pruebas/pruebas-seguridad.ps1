@@ -1,4 +1,4 @@
-<#
+﻿<#
   Pruebas de las medidas de seguridad de la arquitectura de microservicios.
   Uso (desde la carpeta principal del proyecto, con los contenedores levantados):
       powershell -ExecutionPolicy Bypass -File .\pruebas\pruebas-seguridad.ps1
@@ -116,9 +116,16 @@ Verificar-Estado $m "Ruta manipulada con %2f" (Invocar GET "$Gateway/api/product
 
 # ---------- 3. Rate limiting ----------
 $m = "3. Rate limiting"
+# El cupo es de 5 logins por minuto por IP y las pruebas anteriores (o el navegador) ya pudieron gastar parte:
+# se exige que el 429 llegue a más tardar en el 6.º intento y que, desde ahí, todos los intentos queden bloqueados.
 $estados = @()
 for ($i = 1; $i -le 7; $i++) { $estados += (Invocar POST "$Gateway/api/auth/login" -Cuerpo @{ usuario = "admin"; contrasena = "intento$i" }).Estado }
-Registrar $m "7 intentos de login seguidos" "401 x5, luego 429" ($estados -join ",") (($estados | Select-Object -First 5 | Where-Object { $_ -ne 401 }).Count -eq 0 -and $estados[5] -eq 429 -and $estados[6] -eq 429)
+$primer429 = [array]::IndexOf([int[]]$estados, 429)
+$antes = if ($primer429 -gt 0) { @($estados[0..($primer429 - 1)]) } else { @() }
+$bloqueaBien = $primer429 -ge 0 -and $primer429 -le 5 `
+    -and @($antes | Where-Object { $_ -ne 401 }).Count -eq 0 `
+    -and @($estados[$primer429..6] | Where-Object { $_ -ne 429 }).Count -eq 0
+Registrar $m "7 intentos de login seguidos" "429 al agotar el cupo de 5/min" ($estados -join ",") $bloqueaBien
 
 # ---------- 8. Auditoría ----------
 $m = "8. Auditoría"
