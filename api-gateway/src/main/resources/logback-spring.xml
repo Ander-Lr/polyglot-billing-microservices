@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registro de la aplicación en consola y registro de auditoría de seguridad en archivo -->
+<configuration>
+    <property name="ARCHIVO_AUDITORIA" value="${AUDIT_LOG_FILE:-logs/auditoria.log}"/>
+
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} : %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Archivo de auditoría: una línea JSON por evento; rota por día y por tamaño -->
+    <appender name="AUDITORIA_ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${ARCHIVO_AUDITORIA}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${ARCHIVO_AUDITORIA}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>200MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="AUDITORIA" level="INFO" additivity="true">
+        <appender-ref ref="AUDITORIA_ARCHIVO"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLA"/>
+    </root>
+</configuration>
