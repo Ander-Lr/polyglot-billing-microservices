@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { obtenerClienteId, obtenerClientes, crearCliente, actualizarCliente, eliminarCliente } from "../controllers/cliente.controller";
 import type { DatosCliente } from "../controllers/cliente.controller";
+import { ADMINISTRADOR, USUARIO, autenticar, permitir } from "../security/auth";
 
 type ParamsCliente = { id: string };
 type ValidacionCliente = { datos: Partial<DatosCliente> } | { mensaje: string };
@@ -48,9 +49,16 @@ function validarCliente(body: unknown): ValidacionCliente {
     }
     return { datos };
 }
+// Permisos: consultar y registrar -> ADMINISTRADOR y USUARIO; actualizar y eliminar -> solo ADMINISTRADOR
+const todos = { preHandler: permitir(ADMINISTRADOR, USUARIO) };
+const soloAdministrador = { preHandler: permitir(ADMINISTRADOR) };
+
 export const clienteRouter = async (app: FastifyInstance) => {
-    app.get("/clientes", obtenerClientes);
-    app.get<{ Params: ParamsCliente }>("/clientes/:id", async (req, res) => {
+    // Todas las rutas de este router exigen un JWT válido
+    app.addHook("onRequest", autenticar);
+
+    app.get("/clientes", todos, obtenerClientes);
+    app.get<{ Params: ParamsCliente }>("/clientes/:id", todos, async (req, res) => {
         const id = leerId(req.params.id);
         if (id === null) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });
@@ -61,7 +69,7 @@ export const clienteRouter = async (app: FastifyInstance) => {
         }
         return cliente;
     });
-    app.post("/clientes", async (req, res) => {
+    app.post("/clientes", todos, async (req, res) => {
         const resultado = validarCliente(req.body);
         if ("mensaje" in resultado) {
             return res.code(400).send(resultado);
@@ -73,7 +81,7 @@ export const clienteRouter = async (app: FastifyInstance) => {
         const cliente = await crearCliente({ nombre, ...otrosDatos });
         return res.code(201).send(cliente);
     });
-    app.put<{ Params: ParamsCliente }>("/clientes/:id", async (req, res) => {
+    app.put<{ Params: ParamsCliente }>("/clientes/:id", soloAdministrador, async (req, res) => {
         const id = leerId(req.params.id);
         if (id === null) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });
@@ -91,7 +99,7 @@ export const clienteRouter = async (app: FastifyInstance) => {
         }
         return cliente;
     });
-    app.delete<{ Params: ParamsCliente }>("/clientes/:id", async (req, res) => {
+    app.delete<{ Params: ParamsCliente }>("/clientes/:id", soloAdministrador, async (req, res) => {
         const id = leerId(req.params.id);
         if (id === null) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });

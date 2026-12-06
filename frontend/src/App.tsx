@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useSesion } from './auth/ContextoSesion';
 import { ClientesPage } from './pages/ClientesPage';
 import { FacturasPage } from './pages/FacturasPage';
+import { LoginPage } from './pages/LoginPage';
 import { ProductosPage } from './pages/ProductosPage';
 
 const SECCIONES = {
@@ -18,6 +20,7 @@ const leerSeccion = (): Seccion => {
 };
 
 export function App() {
+  const { sesion, salir } = useSesion();
   const [seccion, setSeccion] = useState<Seccion>(leerSeccion);
 
   useEffect(() => {
@@ -25,6 +28,9 @@ export function App() {
     window.addEventListener('hashchange', alCambiar);
     return () => window.removeEventListener('hashchange', alCambiar);
   }, []);
+
+  // Sin sesión válida solo se muestra el inicio de sesión
+  if (!sesion) return <LoginPage />;
 
   const { Pagina } = SECCIONES[seccion];
 
@@ -40,6 +46,11 @@ export function App() {
               </a>
             ))}
           </nav>
+          <div className="usuario">
+            <span className="usuario__nombre">{sesion.usuario}</span>
+            <span className={`usuario__rol usuario__rol--${sesion.rol.toLowerCase()}`}>{sesion.rol}</span>
+            <button type="button" className="boton boton--pequeno usuario__salir" onClick={salir}>Cerrar sesión</button>
+          </div>
         </div>
       </header>
       <main className="contenido">

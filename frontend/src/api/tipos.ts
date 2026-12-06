@@ -48,3 +48,11 @@ export interface NuevaFactura {
   descuento: number;
   detalles: Array<Pick<DetalleFactura, 'codigo' | 'cod_producto' | 'cantidad'>>;
 }
+
+export interface RespuestaLogin {
+  token: string;
+  tipo: 'Bearer';
+  expiraEn: number;
+  usuario: string;
+  rol: 'ADMINISTRADOR' | 'USUARIO';
+}

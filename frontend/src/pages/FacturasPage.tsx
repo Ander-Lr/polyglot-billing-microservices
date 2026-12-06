@@ -4,6 +4,7 @@ import { textoDeError } from '../api/http';
 import type { Cliente, Factura, Producto } from '../api/tipos';
 import { Modal } from '../components/Modal';
 import { useNotificar } from '../components/Notificaciones';
+import { useSesion } from '../auth/ContextoSesion';
 import { calcularTotales, generarCodigoFactura, hoyISO, subtotalDe, type LineaFactura, type Totales } from '../utils/factura';
 import { formatoFecha, formatoMoneda } from '../utils/formato';
 
@@ -17,6 +18,8 @@ interface ErroresFactura {
 
 export function FacturasPage() {
   const notificar = useNotificar();
+  // Ambos roles registran y consultan facturas; solo ADMINISTRADOR puede eliminarlas
+  const { esAdministrador } = useSesion();
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [facturas, setFacturas] = useState<Factura[]>([]);
@@ -288,7 +291,9 @@ export function FacturasPage() {
                     <td className="numero">{formatoMoneda(f.total_a_pagar)}</td>
                     <td className="acciones">
                       <button type="button" className="boton boton--pequeno" onClick={() => verDetalle(f.codigo)}>Ver detalle</button>
-                      <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(f)}>Eliminar</button>
+                      {esAdministrador && (
+                        <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(f)}>Eliminar</button>
+                      )}
                     </td>
                   </tr>
                 ))}

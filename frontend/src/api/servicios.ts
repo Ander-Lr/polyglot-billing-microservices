@@ -1,5 +1,10 @@
 import { http } from './http';
-import type { Cliente, DatosCliente, DatosProducto, Factura, NuevaFactura, Producto } from './tipos';
+import type { Cliente, DatosCliente, DatosProducto, Factura, NuevaFactura, Producto, RespuestaLogin } from './tipos';
+
+// Inicio de sesión en el API Gateway -> /api/auth/login (devuelve el JWT)
+export const authApi = {
+  login: (usuario: string, contrasena: string) => http.post<RespuestaLogin>('/auth/login', { usuario, contrasena }),
+};
 
 // Servicio Cliente (Bun + Fastify) -> /api/clientes
 export const clientesApi = {

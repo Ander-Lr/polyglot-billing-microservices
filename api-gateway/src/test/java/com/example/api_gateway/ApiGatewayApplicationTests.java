@@ -11,7 +11,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.route.RouteLocator;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+		"JWT_SECRET=" + DatosPrueba.SECRETO,
+		"ADMIN_USERNAME=" + DatosPrueba.ADMIN, "ADMIN_PASSWORD=" + DatosPrueba.CLAVE_ADMIN,
+		"USER_USERNAME=" + DatosPrueba.USUARIO, "USER_PASSWORD=" + DatosPrueba.CLAVE_USUARIO })
 class ApiGatewayApplicationTests {
 
 	@Autowired

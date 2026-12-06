@@ -4,6 +4,7 @@ import { textoDeError } from '../api/http';
 import type { DatosProducto, Producto } from '../api/tipos';
 import { Campo } from '../components/Campo';
 import { useNotificar } from '../components/Notificaciones';
+import { useSesion } from '../auth/ContextoSesion';
 import { formatoMoneda } from '../utils/formato';
 import { sinErrores, validarProducto, type Errores, type FormProducto } from '../utils/validaciones';
 
@@ -11,6 +12,8 @@ const FORM_VACIO: FormProducto = { nombre: '', descripcion: '', precio: '', stoc
 
 export function ProductosPage() {
   const notificar = useNotificar();
+  // USUARIO solo consulta productos; registrar, editar y eliminar es del ADMINISTRADOR
+  const { esAdministrador } = useSesion();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [form, setForm] = useState<FormProducto>(FORM_VACIO);
@@ -121,6 +124,7 @@ export function ProductosPage() {
 
   return (
     <div className="pagina">
+      {esAdministrador && (
       <section className="tarjeta">
         <h2>{editando === null ? 'Registrar producto' : `Actualizar producto #${editando}`}</h2>
         <form className="formulario" onSubmit={guardar} noValidate>
@@ -142,6 +146,7 @@ export function ProductosPage() {
           </div>
         </form>
       </section>
+      )}
 
       <section className="tarjeta">
         <h2>Consultar producto</h2>
@@ -171,7 +176,7 @@ export function ProductosPage() {
           <div className="tabla__contenedor">
             <table className="tabla">
               <thead>
-                <tr><th>Código</th><th>Nombre</th><th>Descripción</th><th className="numero">Precio</th><th className="numero">Stock</th><th aria-label="Acciones" /></tr>
+                <tr><th>Código</th><th>Nombre</th><th>Descripción</th><th className="numero">Precio</th><th className="numero">Stock</th>{esAdministrador && <th aria-label="Acciones" />}</tr>
               </thead>
               <tbody>
                 {productos.map((producto) => (
@@ -181,10 +186,12 @@ export function ProductosPage() {
                     <td>{producto.descripcion}</td>
                     <td className="numero">{formatoMoneda(producto.precio)}</td>
                     <td className="numero">{producto.stock}</td>
-                    <td className="acciones">
-                      <button type="button" className="boton boton--pequeno" onClick={() => editar(producto)}>Editar</button>
-                      <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(producto)}>Eliminar</button>
-                    </td>
+                    {esAdministrador && (
+                      <td className="acciones">
+                        <button type="button" className="boton boton--pequeno" onClick={() => editar(producto)}>Editar</button>
+                        <button type="button" className="boton boton--pequeno boton--peligro" onClick={() => eliminar(producto)}>Eliminar</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

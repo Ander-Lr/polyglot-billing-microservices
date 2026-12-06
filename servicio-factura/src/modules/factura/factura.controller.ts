@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
+    ApiBearerAuth,
+    ApiForbiddenResponse,
     ApiBody,
     ApiConflictResponse,
     ApiCreatedResponse,
@@ -19,7 +21,9 @@ import {
     ApiParam,
     ApiResponse,
     ApiTags,
+    ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ADMINISTRADOR, Roles, USUARIO } from '../../security/roles.decorator.js';
 import { FacturaService } from './factura.service.js';
 import type { Factura } from '../../models/factura.model.js';
 import type { DetalleFactura } from '../../models/detalle-factura.model.js';
@@ -33,8 +37,13 @@ import {
     MensajeFacturaDto,
 } from './dto/openapi.dto.js';
 
+// Consultar y registrar facturas: ADMINISTRADOR y USUARIO. Actualizar y eliminar: solo ADMINISTRADOR.
 @Controller('facturas')
 @ApiTags('Facturas')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Falta el token o no es válido' })
+@ApiForbiddenResponse({ description: 'El rol del usuario no permite la operación' })
+@Roles(ADMINISTRADOR, USUARIO)
 export class FacturaController {
     constructor(private readonly facturaService: FacturaService) { }
 
@@ -67,6 +76,7 @@ export class FacturaController {
     }
 
     @Patch(':codigo')
+    @Roles(ADMINISTRADOR)
     @ApiOperation({ summary: 'Actualiza los datos de una factura' })
     @ApiParam({ name: 'codigo', description: 'Código actual de la factura', example: 'FAC-2026-001' })
     @ApiBody({ type: ActualizarFacturaDto })
@@ -80,6 +90,7 @@ export class FacturaController {
     }
 
     @Delete(':codigo')
+    @Roles(ADMINISTRADOR)
     @ApiOperation({ summary: 'Elimina una factura' })
     @ApiParam({ name: 'codigo', description: 'Código de la factura', example: 'FAC-2026-001' })
     @ApiOkResponse({ description: 'Factura eliminada', type: MensajeFacturaDto })
@@ -103,6 +114,7 @@ export class FacturaController {
     }
 
     @Patch(':codigo/detalles/:codDetalle')
+    @Roles(ADMINISTRADOR)
     @ApiOperation({ summary: 'Actualiza un detalle de una factura' })
     @ApiParam({ name: 'codigo', description: 'Código de la factura', example: 'FAC-2026-001' })
     @ApiParam({ name: 'codDetalle', description: 'Código entero del detalle', type: Number, example: 1 })
@@ -121,6 +133,7 @@ export class FacturaController {
     }
 
     @Delete(':codigo/detalles/:codDetalle')
+    @Roles(ADMINISTRADOR)
     @ApiOperation({ summary: 'Elimina un detalle de una factura' })
     @ApiParam({ name: 'codigo', description: 'Código de la factura', example: 'FAC-2026-001' })
     @ApiParam({ name: 'codDetalle', description: 'Código entero del detalle', type: Number, example: 1 })

@@ -32,3 +32,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Diagrama de arquitectura (se entrega aparte, no va en el repositorio)
+diagrama/
