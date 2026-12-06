@@ -14,7 +14,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 // El servicio de clientes apunta a un puerto donde no escucha nadie (servicio caído)
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "CLIENTE_SERVICE_URL=http://127.0.0.1:1")
+        properties = {
+                "CLIENTE_SERVICE_URL=http://127.0.0.1:1",
+                "JWT_SECRET=" + DatosPrueba.SECRETO,
+                "ADMIN_USERNAME=" + DatosPrueba.ADMIN, "ADMIN_PASSWORD=" + DatosPrueba.CLAVE_ADMIN,
+                "USER_USERNAME=" + DatosPrueba.USUARIO, "USER_PASSWORD=" + DatosPrueba.CLAVE_USUARIO })
 class ServicioNoDisponibleTests {
 
     @Value("${local.server.port}")
@@ -23,7 +27,9 @@ class ServicioNoDisponibleTests {
     @Test
     void respondeServicioNoDisponibleCuandoElMicroservicioEstaCaido() throws Exception {
         HttpResponse<String> respuesta = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + puerto + "/api/clientes")).build(),
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + puerto + "/api/clientes"))
+                        .header("Authorization", "Bearer " + DatosPrueba.token(DatosPrueba.USUARIO, "USUARIO"))
+                        .build(),
                 HttpResponse.BodyHandlers.ofString());
 
         assertThat(respuesta.statusCode()).isEqualTo(503);
